@@ -27,6 +27,8 @@ import {
 import { PITS, type Pit } from './roads/roads-pits'
 import { ForkCard, PitCard, RoadConnector, StageCard, roadsToMarkdown } from './roads/roads-stage-card'
 import { cn } from '@/lib/utils'
+import { SkillFamilyRoads } from './skill-family-roads'
+import { SkillScopeSwitch } from '@/components/shared/skill-scope-switch'
 
 const LEGEND = [
   { label: 'стадия', className: 'border-primary/50 bg-primary/10 text-primary' },
@@ -39,6 +41,8 @@ export default function RoadsStudio() {
   const appState = useStore((s) => s.appState)
   const setStudio = useStore((s) => s.setStudio)
   const goToFragment = useStore((s) => s.goToFragment)
+  const networkScope = useStore((s) => s.networkScope)
+  const setNetworkScope = useStore((s) => s.setNetworkScope)
 
   const [openPitId, setOpenPitId] = React.useState<string | null>(null)
   const pitRefs = React.useRef(new Map<string, HTMLDivElement>())
@@ -152,6 +156,15 @@ export default function RoadsStudio() {
     return m
   }, [])
 
+  if (networkScope === 'family') {
+    return (
+      <SkillFamilyRoads
+        activeProjectId={appState?.project?.id ?? null}
+        onBack={() => setNetworkScope('skill')}
+      />
+    )
+  }
+
   if (!appState?.project || !appState?.activeVersion) {
     return (
       <div className="py-8">
@@ -195,6 +208,7 @@ export default function RoadsStudio() {
         }
         actions={
           <div className="flex flex-wrap gap-1.5">
+            <SkillScopeSwitch />
             <CopyButton text={() => roadsToMarkdown(STAGES, FORKS, PITS)} label="Экспорт карты (копировать)" size="sm" />
             <Button size="sm" variant="outline" className="gap-1.5" onClick={downloadMd}>
               <Download className="size-3.5" aria-hidden />

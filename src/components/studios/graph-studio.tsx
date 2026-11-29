@@ -28,6 +28,8 @@ import { GraphCanvas } from './graph/graph-canvas'
 import { GraphFilters, type FilterCounts, type GraphFilterState } from './graph/graph-filters'
 import { GraphStats } from './graph/graph-stats'
 import { GraphNodePanel, type PanelSelection } from './graph/graph-node-panel'
+import { SkillFamilyMap } from './skill-family-map'
+import { SkillScopeSwitch } from '@/components/shared/skill-scope-switch'
 
 const ALL_NODE_KINDS: GraphNodeKind[] = [
   'definition', 'requirement', 'constraint', 'condition', 'exception',
@@ -39,6 +41,8 @@ const ALL_EDGE_KINDS: GraphEdgeKind[] = [
 ]
 
 export default function GraphStudio() {
+  const viewMode = useStore((s) => s.networkScope)
+  const setNetworkScope = useStore((s) => s.setNetworkScope)
   const appState = useStore((s) => s.appState)
   const version = useStore(activeVersion)
   const selectFragment = useStore((s) => s.selectFragment)
@@ -69,7 +73,7 @@ export default function GraphStudio() {
   // ---- data loading ----
   const versionId = version?.id ?? null
   React.useEffect(() => {
-    if (!versionId) return
+    if (!versionId || viewMode !== 'skill') return
     let cancelled = false
     setPhase('loading')
     setLoadError('')
@@ -103,7 +107,7 @@ export default function GraphStudio() {
     return () => {
       cancelled = true
     }
-  }, [versionId, loadGraph])
+  }, [versionId, loadGraph, viewMode])
 
   const runAnalysis = React.useCallback(async () => {
     if (!versionId) return
@@ -313,6 +317,10 @@ export default function GraphStudio() {
     return lines.join('\n')
   }, [visibleNodes, visibleEdges, fragments, nodeById])
 
+  if (viewMode === 'family') {
+    return <SkillFamilyMap onBack={() => setNetworkScope('skill')} />
+  }
+
   // ---- render ----
   if (!appState?.project || !version) {
     return (
@@ -349,8 +357,10 @@ export default function GraphStudio() {
         }
         badges={<StatusBadge status={graph?.provenance ?? 'LOCAL'} />}
         actions={
-          phase === 'ready' && projectId ? (
-            <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <SkillScopeSwitch />
+            {phase === 'ready' && projectId && (
+              <>
               <CopyButton text={listText} label="Список узлов/связей" size="sm" />
               <Button
                 size="sm"
@@ -382,8 +392,9 @@ export default function GraphStudio() {
                 <FileText className="size-3.5" aria-hidden />
                 Текстовое представление
               </Button>
-            </div>
-          ) : undefined
+              </>
+            )}
+          </div>
         }
       />
 

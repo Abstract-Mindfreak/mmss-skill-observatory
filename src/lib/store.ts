@@ -61,6 +61,7 @@ interface ObservatoryState {
 
   // ---- ui (persisted) ----
   studio: StudioId
+  networkScope: 'skill' | 'family'
   projectId: string | null
   selectedFragmentId: string | null
   selectedVersionId: string | null
@@ -75,6 +76,7 @@ interface ObservatoryState {
   refresh: () => Promise<void>
   refreshSessionCloud: () => Promise<void>
   setStudio: (s: StudioId) => void
+  setNetworkScope: (scope: 'skill' | 'family') => void
   setProject: (id: string) => Promise<void>
   selectFragment: (id: string | null) => void
   selectVersion: (id: string | null) => void
@@ -103,6 +105,7 @@ export const useStore = create<ObservatoryState>()(
       cardLoading: new Set<string>(),
 
       studio: 'research',
+      networkScope: 'skill',
       projectId: null,
       selectedFragmentId: null,
       selectedVersionId: null,
@@ -158,6 +161,7 @@ export const useStore = create<ObservatoryState>()(
       },
 
       setStudio: (s) => set({ studio: s }),
+      setNetworkScope: (networkScope) => set({ networkScope }),
       setProject: async (id) => {
         set({ projectId: id, selectedVersionId: null, selectedFragmentId: null, selectedScenarioId: null, selectedRunId: null, fragmentCards: {}, graphCache: {}, versionContent: {} })
         try {
@@ -250,6 +254,7 @@ export const useStore = create<ObservatoryState>()(
       },
       partialize: (s) => ({
         studio: s.studio,
+        networkScope: s.networkScope,
         projectId: s.projectId,
         selectedFragmentId: s.selectedFragmentId,
         selectedVersionId: s.selectedVersionId,

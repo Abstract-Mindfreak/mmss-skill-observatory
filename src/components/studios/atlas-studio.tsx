@@ -43,6 +43,8 @@ import { OutlinePanel } from './atlas/outline'
 import { ReadingPane } from './atlas/reading-pane'
 import { AtlasFragmentCard } from './atlas/fragment-card'
 import { SemanticCodemap } from './atlas/semantic-codemap'
+import { SkillFamilyMap } from './skill-family-map'
+import { SkillScopeSwitch } from '@/components/shared/skill-scope-switch'
 import { useMediaQuery } from './atlas/use-media-query'
 
 export default function AtlasStudio() {
@@ -54,6 +56,8 @@ export default function AtlasStudio() {
   const selectedFragmentId = useStore((s) => s.selectedFragmentId)
   const selectedVersionId = useStore((s) => s.selectedVersionId)
   const setStudio = useStore((s) => s.setStudio)
+  const networkScope = useStore((s) => s.networkScope)
+  const setNetworkScope = useStore((s) => s.setNetworkScope)
   const loadVersionContent = useStore((s) => s.loadVersionContent)
   const viewingActive = useStore(isViewingActiveVersion)
 
@@ -285,6 +289,10 @@ export default function AtlasStudio() {
     setWordInspect,
   }
 
+  if (networkScope === 'family') {
+    return <SkillFamilyMap onBack={() => setNetworkScope('skill')} backLabel="Instruction Atlas" />
+  }
+
   return (
     <AtlasContext.Provider value={ctx}>
       <div className="flex flex-col gap-4 py-2">
@@ -309,6 +317,7 @@ export default function AtlasStudio() {
           }
           actions={
             <>
+              <SkillScopeSwitch />
               {codemapReturnCampaignId && <Button size="sm" variant="outline" onClick={() => setStudio('research')}>Вернуться к кампании</Button>}
               <Button size="sm" variant={codemapOpen ? 'default' : 'outline'} className="gap-1.5" onClick={() => setCodemapOpen((open) => !open)}>
                 <ListTree className="size-3.5" aria-hidden />
